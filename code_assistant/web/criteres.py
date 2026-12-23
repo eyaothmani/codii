@@ -23,6 +23,7 @@ logger = logging.getLogger(__name__)
 MAX_DOCUMENT_BYTES = 5_000_000
 MAX_CRITERES = 20
 MAX_FICHIERS_LISTES = 300
+MAX_ALERTES = 40
 EN_PARALLELE = 3
 EXTRACTION_TIMEOUT_S = 20
 VERDICTS = {"respecte", "partiel", "non", "inverifiable"}
@@ -80,7 +81,8 @@ def decouper(texte: str) -> list[dict]:
             criteres.append(_PUCE.sub("", ligne))
         elif not a_puces:
             criteres.append(ligne)
-        elif criteres and len(criteres[-1]) < 400:
+        # Après une phrase terminée, une ligne sans puce est un titre de section, pas une suite.
+        elif criteres and len(criteres[-1]) < 400 and not criteres[-1].endswith((".", ";", "!", "?")):
             criteres[-1] += " " + ligne
     return [{"titre": c[:160], "detail": ""} for c in criteres if len(c) >= 8][:MAX_CRITERES]
 
@@ -123,8 +125,12 @@ def evaluer(racine: Path, rapport: dict, critere: dict, settings: Settings) -> d
     fichiers = "\n".join(chemins[:MAX_FICHIERS_LISTES])
     if len(chemins) > MAX_FICHIERS_LISTES:
         fichiers += "\n(liste incomplète)"
+    signalees = rapport["alertes"][:MAX_ALERTES]
+    lignes = questions.lignes_de(racine, {a["fichier"] for a in signalees}, settings)
     alertes = "\n".join(
-        f"- {a['severite']} : {a['titre']}, {a['fichier']}:{a['debut']}" for a in rapport["alertes"][:40])
+        f"- {a['severite']} : {a['titre']}, {a['fichier']}:{a['debut']} | "
+        + "".join(lignes.get(a["fichier"], [])[a["debut"] - 1:a["debut"]]).strip()[:200]
+        for a in signalees)
     data = _json(_appeler(
         "web-verdict", settings, critere=requete, context=contexte, alertes=alertes or "aucune",
         fichiers=fichiers,
@@ -132,7 +138,8 @@ def evaluer(racine: Path, rapport: dict, critere: dict, settings: Settings) -> d
     if not isinstance(data, dict) or data.get("verdict") not in VERDICTS:
         raise LLMError("Verdict illisible.")
     citees = data.get("sources") if isinstance(data.get("sources"), list) else []
-    sources = questions.verifier_sources(json.dumps(citees), extraits)
+    # Une ligne signalée par le scanner est aussi une preuve.
+    sources = questions.verifier_sources(json.dumps(citees), [*extraits, *signalees])
     cites = {s["fichier"] for s in sources}
     for source in citees:
         # Un fichier hors des extraits ne prouve que sa présence : la note le dit, quoi qu'affirme le modèle.

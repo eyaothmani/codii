@@ -64,6 +64,19 @@ def test_security_python():
     assert _rules(code) >= {"shell-injection", "unsafe-deserialization", "unsafe-yaml", "sql-injection"}
 
 
+def test_sql_fstring_through_a_helper_is_flagged_once():
+    code = "def f(lire, salle):\n    return lire(f\"SELECT * FROM r WHERE salle = '{salle}'\")\n"
+    assert [f.rule_id for f in scan_file(_src(code))] == ["sql-injection"]
+    direct = "def f(cur, x):\n    cur.execute(f'DELETE FROM r WHERE id = {x}')\n"
+    assert [f.rule_id for f in scan_file(_src(direct))] == ["sql-injection"]
+
+
+def test_sql_placeholders_and_sentences_are_not_flagged():
+    safe = 'def f(cur, ids):\n    cur.fetch(f"SELECT * FROM r WHERE id IN ({\', \'.join(\'?\' * len(ids))})", ids)\n'
+    assert "sql-injection" not in _rules(safe)
+    assert not _rules("def f(n):\n    return f'Select the file {n}'\n")
+
+
 def test_safe_yaml_not_flagged():
     assert "unsafe-yaml" not in _rules("import yaml\nyaml.load(x, Loader=yaml.SafeLoader)\n")
 

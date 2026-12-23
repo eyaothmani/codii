@@ -287,6 +287,21 @@ def test_criteria_split_joins_wrapped_lines():
     assert [c["titre"] for c in decouper(CRITERES)] == [
         "Aucun mot de passe dans le code", "Le projet contient des tests",
         "La connexion est ouverte dans une fonction dédiée"]
+    assert [c["titre"] for c in decouper("1. Le code est testé.\nPerformance\n2. La page est rapide.")] == [
+        "Le code est testé.", "La page est rapide."]
+
+
+def test_reported_line_counts_as_a_proof(client, monkeypatch):
+    from code_assistant.web import criteres
+
+    monkeypatch.setattr(criteres, "llm_available", lambda _: True)
+    monkeypatch.setattr(criteres, "extraire", lambda *_: [{"titre": "zzz", "detail": ""}])  # aucun extrait trouvé
+    monkeypatch.setattr(criteres, "get_llm", lambda *_: FakeListChatModel(responses=[
+        '{"verdict": "non", "explication": "x", '
+        '"sources": [{"fichier": "app/routes.py", "debut": 6, "fin": 6, "note": "SQL"}]}'
+    ]))
+    recu = next(e for e in _verifier(client, CRITERES.encode()) if e["type"] == "verdict")
+    assert recu["sources"] == [{"fichier": "app/routes.py", "debut": 6, "fin": 6, "note": "SQL"}]
 
 
 @pytest.mark.parametrize("reponse, verdict, nombre", [

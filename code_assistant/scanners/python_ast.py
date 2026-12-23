@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import re
 
 from code_assistant.loader import SourceFile
 from code_assistant.scanners.models import SUPPRESS_MARKER, Finding
@@ -24,6 +25,13 @@ CACHE_DECORATORS = {"lru_cache", "functools.lru_cache", "cache", "functools.cach
 MUTABLE_FACTORIES = {"list", "dict", "set", "defaultdict", "collections.defaultdict", "OrderedDict"}
 GROWTH_METHODS = {"append", "add", "update", "setdefault", "extend", "insert"}
 SHRINK_METHODS = {"clear", "pop", "popitem", "remove", "discard"}
+
+
+# Une vraie requête, pas une phrase qui commence par « Select ».
+SQL_TEXT = re.compile(
+    r"^\s*(?:SELECT\b.*\bFROM\b|INSERT\s+INTO\b|UPDATE\s+\S+\s+SET\b|DELETE\s+FROM\b)", re.IGNORECASE | re.DOTALL
+)
+SQL_MESSAGE = "Requête SQL construite par concaténation/f-string : utiliser des paramètres liés."
 
 
 def dotted_name(node: ast.AST) -> str:
@@ -153,9 +161,19 @@ class _Analyzer(ast.NodeVisitor):
                       "`verify=False` désactive la vérification TLS (attaque MITM).")
 
         if short in {"execute", "executemany", "raw"} and node.args and _is_dynamic_string(node.args[0]):
-            self._add(node, "sql-injection", "security", "high",
-                      "Requête SQL construite par concaténation/f-string : utiliser des paramètres liés.")
+            self._add(node, "sql-injection", "security", "high", SQL_MESSAGE)
 
+        self.generic_visit(node)
+
+    def visit_JoinedStr(self, node: ast.JoinedStr) -> None:
+        """Requête en f-string, même confiée à une fonction maison plutôt qu'à `execute` directement."""
+        parts = [v.value if isinstance(v, ast.Constant) else "\0" for v in node.values]
+        values = [ast.unparse(v.value) for v in node.values if isinstance(v, ast.FormattedValue)]
+        # Emplacements générés (`IN ({", ".join("?" * n)})`) : la valeur elle-même reste passée à part.
+        unsafe = [v for v in values if not re.search(r"""['"](?:\?|%s)""", v)]
+        lines = {f.line for f in self.findings if f.rule_id == "sql-injection"}
+        if unsafe and SQL_TEXT.match("".join(parts)) and not lines & {node.lineno, node.lineno - 1}:
+            self._add(node, "sql-injection", "security", "high", SQL_MESSAGE)
         self.generic_visit(node)
 
     def _visit_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:

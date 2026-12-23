@@ -108,6 +108,10 @@ def _noms(symboles: str) -> str:
     return ", ".join(dict.fromkeys(utiles[:3]))[:80]
 
 
+def lignes_de(racine: Path, fichiers: set[str], settings: Settings) -> dict[str, list[str]]:
+    return {chemin: masquer(s).split("\n") for chemin, s in _sources(racine, fichiers, settings).items()}
+
+
 def contexte_pour(racine: Path, question: str, settings: Settings) -> tuple[list[dict], str]:
     """(extraits étendus aux fonctions entières, texte numéroté et masqué pour le LLM)."""
     extraits = _extraits(racine, question, settings)
