@@ -4,6 +4,8 @@
 
 [![Voir la démo en vidéo](docs/demo.jpg)](docs/demo.mp4)
 
+*Cliquez sur l'image pour voir la vidéo. Dépôts de démonstration ; réponses du chat et verdicts préparés pour la vidéo.*
+
 Collez l'adresse d'un dépôt public. Codii l'analyse et vous donne :
 
 - **Un rapport d'audit** : une note, la carte des modules et les défauts de sécurité, d'architecture et de qualité. Pour chacun : le problème, comment il a été trouvé et comment le corriger.
