@@ -35,4 +35,4 @@ uvicorn code_assistant.api:app
 
 Ouvrez http://127.0.0.1:8000.
 
-Pour les réponses rédigées, les correctifs proposés et la vérification des critères, ajoutez votre clé dans `.env` : `ANTHROPIC_API_KEY=...`. Sans clé, l'audit et la recherche dans le code fonctionnent.
+Pour les réponses rédigées, les correctifs proposés et la vérification des critères, créez une clé Gemini gratuite sur https://aistudio.google.com/apikey et ajoutez-la dans `.env` : `GEMINI_API_KEY=...`. Anthropic et Ollama fonctionnent aussi. Sans clé, l'audit et la recherche dans le code restent disponibles.
