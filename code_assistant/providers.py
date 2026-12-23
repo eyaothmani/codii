@@ -6,12 +6,17 @@ from functools import lru_cache
 
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel
+from langchain_core.rate_limiters import InMemoryRateLimiter
 
 from code_assistant.config import Settings
 from code_assistant.errors import ConfigError
 
 MAX_OUTPUT_TOKENS = 16_000
 REQUEST_TIMEOUT_S = 300
+API_KEYS = {"anthropic": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}
+LLM_PACKAGES = {
+    "anthropic": "langchain-anthropic", "gemini": "langchain-google-genai", "ollama": "langchain-ollama",
+}
 
 
 def _missing(package: str) -> ConfigError:
@@ -19,12 +24,33 @@ def _missing(package: str) -> ConfigError:
 
 
 def llm_available(settings: Settings) -> bool:
-    """Ollama n'a pas de clé ; pour Anthropic, sans clé, inutile de tenter un appel."""
-    return settings.llm_provider != "anthropic" or bool(os.getenv("ANTHROPIC_API_KEY", "").strip())
+    """Ollama n'a pas de clé ; pour les autres, sans clé, inutile de tenter un appel."""
+    variable = API_KEYS.get(settings.llm_provider)
+    return variable is None or bool(os.getenv(variable, "").strip())
+
+
+@lru_cache(maxsize=4)
+def _rate_limiter(per_minute: int) -> InMemoryRateLimiter:
+    """Partagé par tous les appels du processus, avec une petite réserve pour démarrer vite."""
+    return InMemoryRateLimiter(requests_per_second=per_minute / 60, check_every_n_seconds=0.1, max_bucket_size=3)
 
 
 def get_llm(settings: Settings, max_tokens: int = MAX_OUTPUT_TOKENS) -> BaseChatModel:
+    limiter = _rate_limiter(settings.llm_max_per_minute) if settings.llm_max_per_minute else None
     try:
+        if settings.llm_provider == "gemini":
+            from langchain_google_genai import ChatGoogleGenerativeAI
+
+            if not llm_available(settings):
+                raise ConfigError("GEMINI_API_KEY est absente du fichier .env.")
+            return ChatGoogleGenerativeAI(
+                model=settings.llm_model,
+                google_api_key=os.environ["GEMINI_API_KEY"].strip(),
+                max_output_tokens=max_tokens,
+                timeout=REQUEST_TIMEOUT_S,
+                max_retries=4,
+                rate_limiter=limiter,
+            )
         if settings.llm_provider == "anthropic":
             from langchain_anthropic import ChatAnthropic
 
@@ -33,13 +59,15 @@ def get_llm(settings: Settings, max_tokens: int = MAX_OUTPUT_TOKENS) -> BaseChat
                 max_tokens=max_tokens,
                 timeout=REQUEST_TIMEOUT_S,
                 max_retries=3,
+                rate_limiter=limiter,
             )
         from langchain_ollama import ChatOllama
 
         return ChatOllama(model=settings.llm_model, temperature=0, num_ctx=32_768)
     except ImportError as exc:
-        pkg = "langchain-anthropic" if settings.llm_provider == "anthropic" else "langchain-ollama"
-        raise _missing(pkg) from exc
+        raise _missing(LLM_PACKAGES[settings.llm_provider]) from exc
+    except ConfigError:
+        raise
     except Exception as exc:  # validation pydantic : clé absente, modèle invalide…
         raise ConfigError(f"Initialisation du LLM impossible : {exc}") from exc
 

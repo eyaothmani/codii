@@ -9,7 +9,8 @@ from dotenv import load_dotenv
 
 from code_assistant.errors import ConfigError
 
-LLM_PROVIDERS = {"anthropic", "ollama"}
+LLM_PROVIDERS = {"anthropic", "gemini", "ollama"}
+DEFAULT_MODELS = {"anthropic": "claude-opus-5-5", "gemini": "gemini-3.5-flash-lite", "ollama": "qwen2.5-coder:7b"}
 EMBEDDING_PROVIDERS = {"huggingface", "ollama"}
 # hybrid : BM25 + vecteurs fusionnés ; bm25 : mots seulement, sans modèle ni index à construire.
 RETRIEVAL_MODES = {"hybrid", "vector", "bm25"}
@@ -36,6 +37,7 @@ class Settings:
     api_key: str = field(default="", repr=False)
     retrieval_mode: str = "hybrid"
     rerank_model: str = ""
+    llm_max_per_minute: int = 0  # 0 : sans limite
     web_enabled: bool = False
     data_dir: Path = Path(".codii")
     web_max_files: int = 1500
@@ -80,9 +82,12 @@ def _choice_env(name: str, default: str, allowed: set[str]) -> str:
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     load_dotenv()
+    llm_provider = _choice_env("LLM_PROVIDER", "anthropic", LLM_PROVIDERS)
     settings = Settings(
-        llm_provider=_choice_env("LLM_PROVIDER", "anthropic", LLM_PROVIDERS),
-        llm_model=os.getenv("LLM_MODEL", "claude-opus-5-5"),
+        llm_provider=llm_provider,
+        llm_model=os.getenv("LLM_MODEL", "").strip() or DEFAULT_MODELS[llm_provider],
+        # L'offre gratuite de Gemini refuse les appels trop rapprochés : on patiente plutôt que d'échouer.
+        llm_max_per_minute=_int_env("LLM_MAX_PER_MINUTE", 12 if llm_provider == "gemini" else 0, minimum=0),
         embedding_provider=_choice_env("EMBEDDING_PROVIDER", "huggingface", EMBEDDING_PROVIDERS),
         embedding_model=os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3"),
         persist_dir=Path(os.getenv("CHROMA_DIR", ".chroma")).resolve(),

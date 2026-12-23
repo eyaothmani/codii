@@ -2,6 +2,7 @@ langchain-core>=0.3
 langchain-text-splitters>=0.3
 langchain-chroma>=0.2
 langchain-anthropic>=0.3
+langchain-google-genai>=2.1
 langchain-huggingface>=0.1
 sentence-transformers>=3.0
 torch>=2.6  # CPU : pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
