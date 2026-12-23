@@ -1,0 +1,8 @@
+# Dépendances CI : tests, lint et scan (sans la pile RAG lourde torch/chroma).
+python-dotenv>=1.0
+typer>=0.12
+rich>=13
+mlflow>=2.16
+pytest>=8
+pytest-cov>=5
+ruff>=0.6

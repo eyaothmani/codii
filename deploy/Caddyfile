@@ -1,0 +1,14 @@
+# HTTPS automatique (Let's Encrypt) dès que le domaine pointe vers ce serveur.
+{$DOMAINE} {
+	encode gzip
+	request_body {
+		max_size 6MB
+	}
+	# L'API d'administration ne sert pas à la démo publique.
+	@interne path /ingest /ask /explain /overview /scan /audit /docs* /redoc* /openapi.json
+	respond @interne 404
+	reverse_proxy codii:8000 {
+		# Réponses du chat envoyées mot à mot, sans attendre la fin.
+		flush_interval -1
+	}
+}

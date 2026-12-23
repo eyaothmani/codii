@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Comment les clés API et les mots de passe codés en dur sont-ils détectés ?",
+    "expected_sources": ["code_assistant/scanners/secrets.py"]
+  },
+  {
+    "question": "Comment repérer un fichier ouvert qui n'est jamais fermé ?",
+    "expected_sources": ["code_assistant/scanners/python_ast.py"]
+  },
+  {
+    "question": "Quelles fuites mémoire sont détectées dans le code JavaScript ?",
+    "expected_sources": ["code_assistant/scanners/patterns.py"]
+  },
+  {
+    "question": "Comment le code est-il découpé en chunks avant l'indexation ?",
+    "expected_sources": ["code_assistant/indexer.py"]
+  },
+  {
+    "question": "Quels dossiers et fichiers sont ignorés lors du parcours du dépôt ?",
+    "expected_sources": ["code_assistant/loader.py"]
+  },
+  {
+    "question": "Comment l'API empêche-t-elle l'accès à des dossiers non autorisés ?",
+    "expected_sources": ["code_assistant/api.py"]
+  },
+  {
+    "question": "Comment les erreurs de l'API Anthropic sont-elles traduites en messages clairs ?",
+    "expected_sources": ["code_assistant/chains.py"]
+  },
+  {
+    "question": "Comment la configuration est-elle validée au démarrage ?",
+    "expected_sources": ["code_assistant/config.py"]
+  },
+  {
+    "question": "Comment les runs sont-ils enregistrés dans MLflow ?",
+    "expected_sources": ["code_assistant/tracking.py"]
+  },
+  {
+    "question": "Comment les fonctions et classes d'un fichier sont-elles extraites ?",
+    "expected_sources": ["code_assistant/symbols.py"]
+  }
+]

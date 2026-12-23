@@ -1,0 +1,10 @@
+# Démo légère : recherche par mots (RETRIEVAL_MODE=bm25), sans torch, modèle d'embedding ni MLflow.
+langchain-core>=0.3
+langchain-text-splitters>=0.3
+langchain-chroma>=0.2
+langchain-anthropic>=0.3
+python-dotenv>=1.0
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2
+pypdf>=5

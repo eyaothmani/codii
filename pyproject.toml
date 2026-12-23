@@ -1,0 +1,29 @@
+[project]
+name = "code-assistant"
+version = "1.0.0"
+description = "Assistant RAG + LangChain pour comprendre et auditer un dépôt de code"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Règles de détection : regex longues plus lisibles sur une ligne.
+"code_assistant/scanners/patterns.py" = ["E501"]
+"code_assistant/scanners/secrets.py" = ["E501"]
+# Textes affichés, une phrase par ligne.
+"code_assistant/web/regles.py" = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Les options Typer s'écrivent par défaut dans la signature (idiome Typer).
+extend-immutable-calls = ["typer.Option", "typer.Argument", "pathlib.Path"]
+
+[tool.coverage.run]
+source = ["code_assistant"]
+
+[tool.coverage.report]
+skip_empty = true

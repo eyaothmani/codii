@@ -1,0 +1,74 @@
+[
+  {
+    "question": "Comment la redirection est-elle envoyée au client ?",
+    "expected_sources": [
+      "lib/response.js"
+    ]
+  },
+  {
+    "question": "Comment une réponse JSON est-elle construite ?",
+    "expected_sources": [
+      "lib/response.js"
+    ]
+  },
+  {
+    "question": "Comment une vue est-elle trouvée sur le disque ?",
+    "expected_sources": [
+      "lib/view.js"
+    ]
+  },
+  {
+    "question": "Comment enregistrer un moteur de rendu ?",
+    "expected_sources": [
+      "lib/application.js"
+    ]
+  },
+  {
+    "question": "Comment connaître l'adresse IP du visiteur ?",
+    "expected_sources": [
+      "lib/request.js"
+    ]
+  },
+  {
+    "question": "Comment écrire un cookie signé ?",
+    "expected_sources": [
+      "lib/response.js"
+    ]
+  },
+  {
+    "question": "Où sont définis les paramètres par défaut de l'application ?",
+    "expected_sources": [
+      "lib/application.js"
+    ]
+  },
+  {
+    "question": "Comment le serveur démarre-t-il l'écoute d'un port ?",
+    "expected_sources": [
+      "lib/application.js"
+    ]
+  },
+  {
+    "question": "Comment le téléchargement d'un fichier est-il envoyé ?",
+    "expected_sources": [
+      "lib/response.js"
+    ]
+  },
+  {
+    "question": "Comment savoir si la connexion est sécurisée ?",
+    "expected_sources": [
+      "lib/request.js"
+    ]
+  },
+  {
+    "question": "Comment générer l'empreinte etag d'un contenu ?",
+    "expected_sources": [
+      "lib/utils.js"
+    ]
+  },
+  {
+    "question": "Quelles fonctions la bibliothèque exporte-t-elle ?",
+    "expected_sources": [
+      "lib/express.js"
+    ]
+  }
+]

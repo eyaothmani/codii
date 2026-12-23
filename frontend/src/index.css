@@ -1,0 +1,278 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: 'Familjen Grotesk', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-fond: var(--fond);
+  --color-surface: var(--surface);
+  --color-relief: var(--relief);
+  --color-bord: var(--bord);
+  --color-controle: var(--controle);
+  --color-texte: var(--texte);
+  --color-doux: var(--doux);
+  --color-discret: var(--discret);
+  --color-critique: var(--critique);
+  /* Le jaune surligneur ne sert qu'à la preuve : lignes citées, source active, lien. */
+  --color-preuve: var(--preuve);
+  --color-encre: var(--encre);
+  --color-lien: var(--lien);
+}
+
+:root,
+[data-theme='sombre'] {
+  color-scheme: dark;
+  --fond: #0d1748;
+  --surface: #13205e;
+  --relief: #1d2d78;
+  --bord: #2d3e92;
+  --controle: #6f80cf;
+  --texte: #e8edff;
+  --doux: #b8c4f2;
+  --discret: #9eabe2;
+  --critique: #ff8370;
+  --preuve: #ffe83d;
+  --encre: #0d1748;
+  --lien: #ffe83d;
+  --code-mot: #8fb4ff;
+  --code-chaine: #8edccb;
+  --code-nom: #ffffff;
+}
+
+[data-theme='clair'] {
+  color-scheme: light;
+  --fond: #f1f4ff;
+  --surface: #ffffff;
+  --relief: #dfe6ff;
+  --bord: #c3cdf3;
+  --controle: #6c7ab8;
+  --texte: #111b50;
+  --doux: #37447f;
+  --discret: #4c5890;
+  --critique: #b32f1e;
+  --preuve: #ffe83d;
+  --encre: #111b50;
+  --lien: #e3c400;
+  --code-mot: #2447c4;
+  --code-chaine: #0b6a5b;
+  --code-nom: #111b50;
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  font-family: 'Familjen Grotesk', 'Segoe UI', sans-serif;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* Dans une couche : un champ dont le cadre signale déjà le focus peut retirer ce contour. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--texte);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono {
+  font-variant-ligatures: none;
+}
+
+/* Le coup de surligneur : le cadre glisse vers la droite pendant que son
+   contenu glisse d'autant vers la gauche, donc l'encre semble posée sur place. */
+.trait {
+  animation: trait 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: var(--delai, 0ms);
+}
+.trait > .trait-encre {
+  animation: trait-encre 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: var(--delai, 0ms);
+}
+.tirer-x {
+  animation: tirer-x 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delai, 0ms);
+}
+.tirer-y {
+  animation: tirer-y 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delai, 0ms);
+}
+.entrer {
+  animation: entrer 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delai, 0ms);
+}
+.attente {
+  animation: attente 900ms linear infinite alternate;
+}
+
+/* Logo : les deux « i » ont la couleur du fond, seul le surligneur les révèle. */
+.logo {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+}
+.logo-ii {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.1em;
+  padding: 0 0.17em;
+  color: var(--encre);
+}
+.logo-encre {
+  position: absolute;
+  inset: 0.02em 0 0.04em;
+  border-radius: 0.1em 0.16em 0.08em 0.14em;
+  background: var(--preuve);
+}
+.logo-curseurs {
+  position: relative;
+  display: inline-block;
+  height: 0.7em;
+  width: auto;
+  overflow: visible;
+  vertical-align: baseline;
+}
+.logo-i {
+  transform-box: fill-box;
+}
+.logo-entree .logo-encre {
+  animation: logo-balayer 1000ms cubic-bezier(0.65, 0, 0.2, 1) 200ms both;
+}
+.logo-entree .logo-i {
+  animation: logo-saut 420ms cubic-bezier(0.3, 0, 0.3, 1) 1180ms both;
+}
+.logo-entree .logo-i-second {
+  animation-delay: 1270ms;
+}
+.logo-actif .logo-i {
+  animation: logo-battre 900ms cubic-bezier(0.4, 0, 0.4, 1) infinite;
+}
+.logo-actif .logo-i-second {
+  animation-delay: 160ms;
+}
+@media (hover: hover) {
+  button:hover > .logo:not(.logo-entree) .logo-encre {
+    animation: logo-retracer 380ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  button:hover > .logo:not(.logo-entree):not(.logo-actif) .logo-i {
+    animation: logo-saut 420ms cubic-bezier(0.3, 0, 0.3, 1) 200ms both;
+  }
+  button:hover > .logo:not(.logo-entree):not(.logo-actif) .logo-i-second {
+    animation-delay: 290ms;
+  }
+}
+
+/* Carte des modules : un module se pose, un lien pousse depuis son point de départ. */
+.poser {
+  animation: poser 420ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.pousser {
+  animation: pousser 380ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.remplir {
+  transform-origin: left;
+  animation: tirer-x 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delai, 0ms);
+}
+.mot {
+  animation: mot 220ms ease-out both;
+  animation-delay: var(--delai, 0ms);
+}
+.inserer {
+  animation: inserer 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delai, 0ms);
+}
+
+::view-transition-old(root) {
+  animation: ecran-sort 160ms ease-in both;
+}
+::view-transition-new(root) {
+  animation: ecran-entre 340ms cubic-bezier(0.23, 1, 0.32, 1) 90ms both;
+}
+
+@keyframes logo-balayer {
+  0% { transform: translateX(-2.2em) scaleX(0); }
+  50% { transform: translateX(-0.85em) scaleX(3.5); }
+}
+@keyframes logo-retracer {
+  from { transform: translateX(-50%) scaleX(0); }
+}
+@keyframes logo-saut {
+  40% { transform: translateY(-22%); }
+}
+@keyframes logo-battre {
+  0%, 60%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-24%); }
+}
+@keyframes poser {
+  from { opacity: 0; transform: scale(0.7); }
+}
+@keyframes pousser {
+  from { transform: scale(0); }
+}
+@keyframes mot {
+  from { opacity: 0; }
+}
+@keyframes inserer {
+  from { opacity: 0; transform: translateX(-16px); }
+}
+@keyframes ecran-sort {
+  to { opacity: 0; }
+}
+@keyframes ecran-entre {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+@keyframes trait {
+  from { transform: translateX(-100%); }
+}
+@keyframes trait-encre {
+  from { transform: translateX(100%); }
+}
+@keyframes tirer-x {
+  from { transform: scaleX(0); }
+}
+@keyframes tirer-y {
+  from { transform: scaleY(0); }
+}
+@keyframes entrer {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes attente {
+  from { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Sur papier : toujours le thème clair, sans barre de navigation. */
+@media print {
+  :root,
+  [data-theme] {
+    color-scheme: light;
+    --fond: #f1f4ff;
+    --surface: #ffffff;
+    --relief: #dfe6ff;
+    --bord: #c3cdf3;
+    --controle: #6c7ab8;
+    --texte: #111b50;
+    --doux: #37447f;
+    --discret: #4c5890;
+    --critique: #b32f1e;
+    --preuve: #ffe83d;
+    --encre: #111b50;
+    --lien: #e3c400;
+    --code-mot: #2447c4;
+    --code-chaine: #0b6a5b;
+    --code-nom: #111b50;
+    --fond: #ffffff;
+  }
+  header { display: none !important; }
+  * { animation: none !important; }
+}

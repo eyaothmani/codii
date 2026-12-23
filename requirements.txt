@@ -1,0 +1,16 @@
+langchain-core>=0.3
+langchain-text-splitters>=0.3
+langchain-chroma>=0.2
+langchain-anthropic>=0.3
+langchain-huggingface>=0.1
+sentence-transformers>=3.0
+torch>=2.6  # CPU : pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+python-dotenv>=1.0
+typer>=0.12
+rich>=13
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2
+mlflow>=2.16
+pypdf>=5  # lecture des critères déposés en PDF
+# Optionnel (LLM / embeddings locaux) : langchain-ollama>=0.2

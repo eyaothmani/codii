@@ -1,0 +1,102 @@
+[
+  {
+    "question": "Comment sont gérés les certificats SSL ?",
+    "expected_sources": [
+      "src/requests/adapters.py",
+      "src/requests/certs.py"
+    ]
+  },
+  {
+    "question": "Où les redirections sont-elles suivies ?",
+    "expected_sources": [
+      "src/requests/sessions.py"
+    ]
+  },
+  {
+    "question": "Comment le mot de passe est-il envoyé dans l'authentification basique ?",
+    "expected_sources": [
+      "src/requests/auth.py"
+    ]
+  },
+  {
+    "question": "Quelles exceptions la bibliothèque peut-elle lever ?",
+    "expected_sources": [
+      "src/requests/exceptions.py"
+    ]
+  },
+  {
+    "question": "Comment les cookies sont-ils conservés entre deux appels ?",
+    "expected_sources": [
+      "src/requests/cookies.py",
+      "src/requests/sessions.py"
+    ]
+  },
+  {
+    "question": "Comment le corps JSON de la réponse est-il décodé ?",
+    "expected_sources": [
+      "src/requests/models.py"
+    ]
+  },
+  {
+    "question": "Comment le délai d'attente est-il appliqué ?",
+    "expected_sources": [
+      "src/requests/adapters.py"
+    ]
+  },
+  {
+    "question": "Quel est le nombre maximal de nouvelles tentatives ?",
+    "expected_sources": [
+      "src/requests/adapters.py"
+    ]
+  },
+  {
+    "question": "Comment un fichier est-il envoyé en multipart ?",
+    "expected_sources": [
+      "src/requests/models.py"
+    ]
+  },
+  {
+    "question": "Où sont lues les variables d'environnement du proxy ?",
+    "expected_sources": [
+      "src/requests/utils.py",
+      "src/requests/sessions.py"
+    ]
+  },
+  {
+    "question": "Comment fonctionne l'authentification digest ?",
+    "expected_sources": [
+      "src/requests/auth.py"
+    ]
+  },
+  {
+    "question": "Comment ajouter une fonction appelée après chaque réponse ?",
+    "expected_sources": [
+      "src/requests/hooks.py"
+    ]
+  },
+  {
+    "question": "Comment deviner l'encodage d'une page ?",
+    "expected_sources": [
+      "src/requests/utils.py",
+      "src/requests/models.py"
+    ]
+  },
+  {
+    "question": "Où sont définis les noms des codes de statut HTTP ?",
+    "expected_sources": [
+      "src/requests/status_codes.py"
+    ]
+  },
+  {
+    "question": "Quels sont les raccourcis pour envoyer une requête GET ou POST ?",
+    "expected_sources": [
+      "src/requests/api.py"
+    ]
+  },
+  {
+    "question": "Comment les en-têtes ignorent-ils la casse ?",
+    "expected_sources": [
+      "src/requests/structures.py"
+    ]
+  }
+]

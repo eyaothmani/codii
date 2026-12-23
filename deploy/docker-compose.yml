@@ -1,0 +1,43 @@
+# Démo publique : docker compose up -d --build (depuis deploy/, après avoir rempli .env)
+services:
+  codii:
+    build:
+      context: ..
+      args:
+        REQUIREMENTS: requirements-demo.txt
+    restart: unless-stopped
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      RETRIEVAL_MODE: bm25
+      MLFLOW_ENABLED: "false"
+      WEB_ENABLED: "true"
+      WEB_MAX_MB: "30"
+      WEB_MAX_FILES: "800"
+      WEB_ANALYSES_PER_HOUR: "5"
+      WEB_LLM_CALLS_PER_HOUR: "30"
+      WEB_LLM_CALLS_PER_DAY: ${APPELS_LLM_PAR_JOUR:-100}
+      # Seul Caddy peut joindre ce conteneur : il transmet la vraie adresse du visiteur, dont dépendent les quotas.
+      FORWARDED_ALLOW_IPS: "*"
+    expose: ["8000"]
+    volumes: ["codii-data:/app/data"]
+    mem_limit: 1g
+    pids_limit: 200
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [codii]
+    environment:
+      DOMAINE: ${DOMAINE:?Renseigner DOMAINE dans deploy/.env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  codii-data:
+  caddy-data:
+  caddy-config:
